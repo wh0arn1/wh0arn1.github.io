@@ -1,0 +1,125 @@
+---
+import { type CollectionEntry, getCollection } from "astro:content";
+import { postLang, translationOf } from "@/utils/postLang";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { titleHue } from "@/utils/titleHue";
+import { artUrl } from "@/utils/postArt";
+import Datetime from "./Datetime.astro";
+import LureThumb from "./LureThumb.astro";
+import TagList from "./TagList.astro";
+
+type Props = {
+  variant?: "h2" | "h3";
+} & CollectionEntry<"posts">;
+
+const { variant: Heading = "h2", id, data, filePath } = Astro.props;
+
+const { title, cover, tags, thumb, lure, lureImage, accent, chain, meta, ...props } =
+  data;
+const href = getPostUrl(id, filePath, Astro.currentLocale);
+// The other language's version: the card switches to it when the reader
+// picked that language last (KOR/ENG switch); English otherwise.
+const lang = postLang(Astro.props);
+const other = translationOf(Astro.props, await getCollection("posts"));
+// Same hue as the post's link preview image
+const hue = titleHue(title);
+// Thumbnail: the post's own picture (utils/postArt.ts), unless the post asks
+// for a campaign thumbnail (thumb: paper | chain | ...).
+const art = thumb ? undefined : artUrl(id, "thumb");
+---
+
+<li
+  class="post-card group my-6 flex items-center gap-4 sm:my-7 sm:gap-6"
+  data-lang={lang}
+  data-alt-lang={other && postLang(other)}
+  data-alt-href={other && getPostUrl(other.id, other.filePath, Astro.currentLocale)}
+  data-alt-title={other?.data.title}
+>
+  <a
+    href={href}
+    data-card-link
+    tabindex="-1"
+    aria-hidden="true"
+    class:list={[
+      "border-border flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden border sm:h-24 sm:w-38",
+    ]}
+    style={`--h: ${hue}`}
+  >
+    {
+      thumb ? (
+        <LureThumb
+          kind={thumb}
+          {title}
+          {lure}
+          {lureImage}
+          {accent}
+          {chain}
+          {meta}
+          {hue}
+        />
+      ) : (
+        <img
+          src={art}
+          alt=""
+          width={480}
+          height={304}
+          loading="lazy"
+          decoding="async"
+          class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        />
+      )
+    }
+  </a>
+  <div class="min-w-0">
+    <a
+      href={href}
+    data-card-link
+      class:list={[
+        "text-foreground line-clamp-2 text-base leading-snug font-semibold sm:text-xl",
+        "decoration-muted-foreground/50 underline-offset-4 hover:underline",
+        "focus-visible:no-underline",
+      ]}
+    >
+      <Heading lang={lang} data-card-title>
+        {title}
+      </Heading>
+    </a>
+    <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <Datetime {...props} />
+      <TagList tags={tags} />
+    </div>
+  </div>
+</li>
+
+<script>
+  function preferredLang() {
+    const saved = localStorage.getItem("postLang");
+    if (saved === "ko" || saved === "en") return saved;
+    return "en";
+  }
+
+  // Show each report card in the reader's language when both versions exist
+  function showPreferred() {
+    const want = preferredLang();
+    for (const card of document.querySelectorAll<HTMLElement>(
+      ".post-card[data-alt-href]"
+    )) {
+      const { lang, altLang, altHref, altTitle } = card.dataset;
+      if (lang === want || altLang !== want || !altHref || !altTitle) continue;
+      const title = card.querySelector<HTMLElement>("[data-card-title]");
+      const link = card.querySelector<HTMLAnchorElement>("[data-card-link]")!;
+      card.dataset.altHref = link.getAttribute("href") ?? "";
+      card.dataset.altTitle = title?.textContent?.trim() ?? "";
+      card.dataset.altLang = lang;
+      card.dataset.lang = altLang;
+      for (const a of card.querySelectorAll("[data-card-link]"))
+        a.setAttribute("href", altHref);
+      if (title) {
+        title.textContent = altTitle;
+        title.setAttribute("lang", altLang);
+      }
+    }
+  }
+
+  document.addEventListener("astro:page-load", showPreferred);
+</script>

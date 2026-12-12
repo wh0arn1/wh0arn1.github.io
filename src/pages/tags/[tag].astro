@@ -1,0 +1,46 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Card from "@/components/Card.astro";
+import { getListedPosts } from "@/utils/postLang";
+import { collectTags } from "@/utils/tags";
+import config from "@/config";
+
+// One page per tag: /tags/<slug>/ lists the posts that carry it
+export const getStaticPaths = (async () => {
+  const posts = getListedPosts(await getCollection("posts"));
+  return [...collectTags(posts)].map(([tag, { name, posts }]) => ({
+    params: { tag },
+    props: { name, posts },
+  }));
+}) satisfies GetStaticPaths;
+
+const { name, posts } = Astro.props;
+const count = `${posts.length} ${posts.length === 1 ? "post" : "posts"}`;
+---
+
+<Layout title={`${name} | ${config.site.title}`}>
+  <Header />
+  <main id="main-content" class="app-layout my-1">
+    <div class="mt-10 mb-2 flex items-baseline gap-3">
+      <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">
+        <span class="text-muted-foreground font-normal">#</span>{name}
+      </h1>
+      <span class="text-muted-foreground tabular-nums">{count}</span>
+      <a
+        href={getRelativeLocaleUrl(Astro.currentLocale ?? "en", "tags")}
+        class="text-muted-foreground hover:text-foreground ms-auto text-sm underline-offset-4 hover:underline"
+      >
+        All tags
+      </a>
+    </div>
+    <ul class="pt-2 pb-16">
+      {posts.map(data => <Card variant="h2" {...data} />)}
+    </ul>
+  </main>
+  <Footer />
+</Layout>

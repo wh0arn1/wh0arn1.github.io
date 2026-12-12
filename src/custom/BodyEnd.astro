@@ -1,0 +1,37 @@
+---
+// Rendered right before </body> on every page. Add your own scripts
+// or widgets here. This file is yours: AstroPaper never changes it
+// after release.
+---
+
+<script>
+  // Draw ```mermaid blocks. Mermaid is loaded only on pages that have one.
+  const selector = 'pre[data-language="mermaid"], pre > code.language-mermaid';
+
+  async function drawMermaid() {
+    const blocks = [...document.querySelectorAll(selector)].map(el =>
+      el.tagName === "PRE" ? el : el.parentElement!
+    );
+    if (blocks.length === 0) return;
+
+    const { default: mermaid } = await import("mermaid");
+    const dark = document.documentElement.dataset.theme === "dark";
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "strict",
+      theme: dark ? "dark" : "neutral",
+      fontFamily: "Pretendard Variable, Pretendard, sans-serif",
+    });
+
+    for (const pre of new Set(blocks)) {
+      const div = document.createElement("div");
+      div.className = "mermaid";
+      // Read the code only: the theme puts a "Copy" button inside <pre>.
+      div.textContent = (pre.querySelector("code") ?? pre).textContent ?? "";
+      pre.replaceWith(div);
+    }
+    await mermaid.run({ querySelector: ".mermaid" });
+  }
+
+  document.addEventListener("astro:page-load", drawMermaid);
+</script>

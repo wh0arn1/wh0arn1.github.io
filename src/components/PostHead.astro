@@ -1,0 +1,107 @@
+---
+// Post header: the post's picture, one meta line (date, author, tags,
+// language switch on the right), then the title and summary.
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+import { Image } from "astro:assets";
+import avatar from "@/assets/images/author.png";
+import TagList from "./TagList.astro";
+import config from "@/config";
+import { resolveTimezone } from "@/utils/resolveTimezone";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+type Props = {
+  title: string;
+  description?: string;
+  author: string;
+  pubDatetime: Date;
+  modDatetime?: Date | null;
+  timezone?: string;
+  tags: string[];
+  banner?: string;
+};
+
+const {
+  title,
+  description,
+  author,
+  pubDatetime,
+  modDatetime,
+  timezone: postTimezone,
+  tags,
+  banner,
+} = Astro.props;
+
+const tz = resolveTimezone(postTimezone ?? config.site.timezone);
+const day = (d: Date) => dayjs(d).tz(tz);
+const published = day(pubDatetime);
+const updated = modDatetime && modDatetime > pubDatetime ? day(modDatetime) : undefined;
+
+const x = config.socials.find(s => s.name === "x");
+---
+
+<header class="post-head">
+  {
+    banner && (
+      <div class="border-border mb-6 aspect-[12/5] overflow-hidden border">
+        <img
+          src={banner}
+          alt=""
+          width={1200}
+          height={500}
+          decoding="async"
+          class="size-full object-cover"
+        />
+      </div>
+    )
+  }
+  <div class="flex items-start justify-between gap-4">
+    <div class="label-mono flex flex-wrap items-center gap-x-2.5 gap-y-2">
+      <time datetime={published.toISOString()}>{published.format("YYYY-MM-DD")}</time>
+      {
+        updated && (
+          <>
+            <span aria-hidden="true" class="max-sm:hidden">·</span>
+            <span>
+              updated <time datetime={updated.toISOString()}>{updated.format("YYYY-MM-DD")}</time>
+            </span>
+          </>
+        )
+      }
+      <span aria-hidden="true" class="max-sm:hidden">·</span>
+      <a
+        href={x?.url}
+        rel="author"
+        class="text-foreground flex items-center gap-1.5 normal-case hover:underline"
+      >
+        <Image src={avatar} alt="" width={32} height={32} class="size-4 shrink-0 rounded-full" />
+        {author}
+      </a>
+      {
+        tags.length > 0 && (
+          <>
+            <span aria-hidden="true" class="max-sm:hidden">·</span>
+            <TagList tags={tags} max={tags.length} class="normal-case" />
+          </>
+        )
+      }
+    </div>
+    <slot name="aside" />
+  </div>
+
+  <h1
+    class="text-foreground mt-4 text-[1.75rem] leading-[1.15] font-bold tracking-[-0.03em] text-balance sm:text-[2.375rem]"
+  >
+    {title}
+  </h1>
+  {
+    description && (
+      <p class="text-muted-foreground mt-4 text-lg leading-relaxed text-pretty">
+        {description}
+      </p>
+    )
+  }
+</header>

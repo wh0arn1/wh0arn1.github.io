@@ -1,0 +1,32 @@
+---
+import { Image } from "astro:assets";
+import config from "@/config";
+import avatar from "@/assets/images/author.png";
+
+type Props = { author: string };
+
+const { author } = Astro.props;
+
+// The name links to the author's X profile when one is configured
+const x = config.socials.find(s => s.name === "x");
+const Tag = x ? "a" : "span";
+---
+
+<Tag
+  href={x?.url}
+  rel={x ? "author" : undefined}
+  class:list={[
+    "text-foreground flex items-center gap-x-2 text-sm font-medium sm:text-base",
+    { "hover:underline": x },
+  ]}
+>
+  <Image
+    src={avatar}
+    alt=""
+    width={48}
+    height={48}
+    class="size-5.5 shrink-0 rounded-full"
+  />
+  {author}
+</Tag>
+<span aria-hidden="true" class="text-muted-foreground">·</span>

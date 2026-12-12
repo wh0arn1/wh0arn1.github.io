@@ -1,0 +1,53 @@
+/* Register design tokens for Tailwind v4 */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-signal: var(--signal);
+  --font-app: var(--app-font);
+  --font-mono: var(--code-font);
+}
+
+/* Font stacks: Pretendard for text, JetBrains Mono for code and IOCs */
+:root {
+  --app-font: "Pretendard Variable", Pretendard, -apple-system,
+    BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic",
+    sans-serif;
+  --code-font: var(--font-code), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Cool slate paper and blue-black ink with one identity color (indigo). The
+   identity color marks links, the current TOC item and thumbnails; nothing
+   else is colored. Square corners, hairline rules, no shadows, no glows. */
+:root,
+[data-theme="light"] {
+  --background: #f1f3f6;
+  --foreground: #0e1320;
+  --body: #2b3140;
+  --accent: #0e1320;
+  --accent-foreground: #ffffff;
+  --muted: #e6eaf0;
+  --muted-foreground: #5b6273;
+  --border: #d6dce5;
+  --signal: #3346d3;
+  --ink-panel: #0d1117;
+  --signal-on-ink: #9fb0ff;
+}
+
+[data-theme="dark"] {
+  --background: #0d1117;
+  --foreground: #e8ebf0;
+  --body: #c9ced8;
+  --accent: #e8ebf0;
+  --accent-foreground: #0d1117;
+  --muted: #161b23;
+  --muted-foreground: #8b93a3;
+  --border: #262d38;
+  --signal: #9fb0ff;
+  --ink-panel: #0a0d12;
+  --signal-on-ink: #9fb0ff;
+}

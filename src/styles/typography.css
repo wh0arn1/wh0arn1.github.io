@@ -1,0 +1,368 @@
+@plugin "@tailwindcss/typography";
+
+@layer base {
+  /* ===== Override default Tailwind Typography styles ===== */
+  .app-prose {
+    @apply prose;
+
+    h1,
+    h2,
+    h3,
+    h4,
+    th {
+      @apply text-foreground mb-3;
+    }
+
+    /* Comfortable line length and spacing for long reports */
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--body);
+
+    h1,
+    h2,
+    h3 {
+      letter-spacing: -0.015em;
+    }
+
+    th {
+      @apply text-start font-semibold;
+    }
+
+    table {
+      font-size: 0.9375rem;
+      font-variant-numeric: tabular-nums;
+
+      /* Headers stay on one line; cell text wraps between words */
+      th {
+        white-space: nowrap;
+      }
+
+      td {
+        vertical-align: top;
+      }
+
+      /* Short values (task names, file names) are never split; long ones
+         (URLs, hashes, paths, marked by rehypeTableWrapper) break anywhere */
+      td code {
+        white-space: nowrap;
+      }
+
+      td code.long {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    /* IOCs and bare URLs kept as text (see rehypeUnwrapAutolinks) */
+    code.ioc {
+      @apply break-all;
+    }
+
+    .mermaid {
+      @apply my-7 flex justify-center overflow-x-auto;
+    }
+
+    strong,
+    table,
+    code {
+      @apply text-foreground;
+    }
+
+    p,
+    ol,
+    ul {
+      color: var(--body);
+    }
+
+    a {
+      @apply text-foreground decoration-muted-foreground/50 hover:decoration-foreground wrap-break-word underline underline-offset-4 focus-visible:no-underline;
+    }
+
+    ul {
+      @apply overflow-x-clip;
+    }
+
+    li {
+      @apply marker:text-muted-foreground;
+    }
+
+    hr {
+      @apply border-border;
+    }
+
+    img {
+      @apply border-border mx-auto border;
+    }
+
+    img[role="button"] {
+      @apply cursor-zoom-in;
+
+      &:focus-visible {
+        @apply outline-2 outline-offset-2 outline-dashed;
+      }
+    }
+
+    figure {
+      @apply my-8;
+    }
+
+    figure img {
+      @apply my-0;
+    }
+
+    /* The caption says the point of the picture in one line (rehypeFigure) */
+    figcaption {
+      @apply text-muted-foreground mt-2.5 text-center text-sm leading-snug;
+    }
+
+    table {
+      th,
+      td {
+        @apply border-border border p-2;
+      }
+
+      th {
+        @apply py-1.5;
+      }
+
+      th[align="center"],
+      td[align="center"] {
+        text-align: center;
+      }
+
+      th[align="right"],
+      td[align="right"] {
+        text-align: right;
+      }
+
+      th[align="left"],
+      td[align="left"] {
+        text-align: left;
+      }
+    }
+
+    .table-frame {
+      @apply my-7;
+    }
+
+    .table-wrapper {
+      @apply outline-accent overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dashed;
+
+      table {
+        @apply my-0;
+      }
+    }
+
+    code {
+      @apply bg-muted/75 text-foreground rounded p-1 wrap-break-word before:content-none after:content-none;
+    }
+
+    .astro-code code {
+      @apply flex-[1_0_100%] bg-inherit p-0;
+      /* Long lines wrap; unbroken strings such as Base64 break anywhere */
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    /* Show code as typed: no ligatures such as <= turning into ≤ */
+    code,
+    pre {
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "calt" 0;
+    }
+
+    blockquote {
+      @apply border-s-accent/80 wrap-break-word opacity-80;
+    }
+
+    details:not(.callout) {
+      @apply text-foreground inline-block cursor-pointer select-none [&_p]:hidden [&_ul]:my-0!;
+    }
+
+    summary {
+      @apply focus-visible:outline-accent focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dashed;
+    }
+
+    pre {
+      @apply focus-visible:outline-accent focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-dashed;
+    }
+  }
+
+  /* ===== Code Blocks & Syntax Highlighting ===== */
+  .astro-code {
+    @apply outline-border flex border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light);
+  }
+
+  html[data-theme="dark"] .astro-code {
+    @apply bg-(--shiki-dark-bg) text-(--shiki-dark) [&_span]:text-(--shiki-dark);
+  }
+
+  /* Styles for Shiki transformers */
+  /* https://shiki.style/packages/transformers */
+  .astro-code {
+    .line.diff.add {
+      @apply relative inline-block w-full bg-green-400/20 before:absolute before:-left-3 before:text-green-500 before:content-['+'];
+    }
+    .line.diff.remove {
+      @apply relative inline-block w-full bg-red-500/20 before:absolute before:-left-3 before:text-red-500 before:content-['-'];
+    }
+    .line.highlighted {
+      @apply inline-block w-full bg-slate-400/20;
+    }
+    .highlighted-word {
+      @apply border-border rounded-sm border px-0.5 py-px;
+    }
+  }
+}
+
+/* Footnotes: smaller and quieter than the body */
+.app-prose .footnotes {
+  margin-top: 2.5rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+.app-prose .footnotes li {
+  margin-block: 0.25rem;
+}
+
+/* ===== Signal touches (unlayered, so they win over the prose defaults) =====
+   Ink on paper; the identity color only marks links and marked words. */
+
+/* Section headings: ink, a full hairline under the title */
+.app-prose h2 {
+  font-size: 1.6em;
+  letter-spacing: -0.025em;
+  padding-bottom: 0.4em;
+  border-bottom: 1px solid var(--border);
+  margin-top: 2.4em;
+}
+.app-prose h3 {
+  font-size: 1.2em;
+  margin-top: 1.9em;
+}
+
+/* Links to other pages: the identity color. In-page anchors (#...) such as
+   heading marks and the TOC keep their own style. */
+.app-prose a:not([href^="#"]) {
+  color: var(--signal);
+  text-decoration-color: color-mix(in srgb, var(--signal) 40%, transparent);
+}
+.app-prose a:not([href^="#"]):hover {
+  text-decoration-color: var(--signal);
+}
+
+/* Inline code and IOCs: a flat panel with square corners */
+.app-prose :not(pre) > code {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 0.05em 0.3em;
+  font-size: 0.86em;
+  font-weight: 500;
+  /* A long IOC that wraps gets a box on every line */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Tables: one square hairline frame, row rules, mono label headers */
+.app-prose .table-frame {
+  --table-bg: var(--background);
+  position: relative;
+  border: 1px solid var(--border);
+  background: var(--table-bg);
+  overflow: hidden;
+}
+
+/* A table wider than the column scrolls; a fade on the side where it goes on
+   says so (the post page's script sets data-more to start and/or end) */
+.app-prose .table-frame::before,
+.app-prose .table-frame::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 2.25rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.app-prose .table-frame::before {
+  left: 0;
+  background: linear-gradient(to right, var(--table-bg), transparent);
+}
+.app-prose .table-frame::after {
+  right: 0;
+  background: linear-gradient(to left, var(--table-bg), transparent);
+}
+.app-prose .table-frame[data-more~="start"]::before,
+.app-prose .table-frame[data-more~="end"]::after {
+  opacity: 1;
+}
+
+/* Headers stay on one line unless the table would not fit: then they wrap
+   between words before the table has to scroll (class set by the script) */
+.app-prose .table-frame.tight th {
+  white-space: normal;
+  text-wrap: balance;
+}
+
+/* Row labels (the first column) keep room for two or three words a line */
+.app-prose .table-wrapper :is(th, td):first-child {
+  min-width: 7em;
+}
+.app-prose .table-wrapper th,
+.app-prose .table-wrapper td {
+  border-width: 0 0 1px 0;
+  padding: 0.55rem 0.75rem;
+}
+.app-prose .table-wrapper tr:last-child td {
+  border-bottom: 0;
+}
+.app-prose .table-wrapper th {
+  background: var(--muted);
+  font-family: var(--code-font);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.app-prose .table-wrapper td {
+  font-size: 0.9rem;
+  color: var(--body);
+}
+/* Values in tables sit flat: no box around every cell's code */
+.app-prose .table-wrapper td code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 0.82rem;
+  color: var(--foreground);
+}
+
+/* Quotes: a hairline rule on the side */
+.app-prose blockquote:not(.callout) {
+  border: 0;
+  border-inline-start: 2px solid var(--foreground);
+  border-radius: 0;
+  padding: 0.1em 0 0.1em 1.1em;
+  font-style: normal;
+  opacity: 1;
+}
+
+/* Pictures and code: square hairline frames */
+.app-prose img,
+.app-prose .astro-code {
+  border-radius: 0;
+}
+
+/* Words marked with [!code word:…] in a code block, e.g. C2 marker strings */
+.app-prose .astro-code .highlighted-word {
+  color: var(--signal);
+  font-weight: 700;
+  background: color-mix(in srgb, var(--signal) 14%, transparent);
+  border: 0;
+  border-radius: 0;
+  padding: 0 2px;
+}

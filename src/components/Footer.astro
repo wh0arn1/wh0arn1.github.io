@@ -1,0 +1,49 @@
+---
+// Shown at the bottom of every page: contact icons from `socials` in
+// astro-paper.config.ts, small and muted.
+import type { HTMLAttributes } from "astro/types";
+import config from "@/config";
+
+type Props = {
+  noMarginTop?: boolean;
+} & HTMLAttributes<"footer">;
+
+const { noMarginTop = false, class: className, ...attrs } = Astro.props;
+const { socials } = config;
+
+const icons = import.meta.glob<{
+  default: (_props: Record<string, unknown>) => unknown;
+}>("/src/assets/icons/socials/*.svg");
+
+const items = await Promise.all(
+  socials.map(async ({ name, url, linkTitle }) => {
+    const mod = await icons[`/src/assets/icons/socials/${name}.svg`]?.();
+    return { url, title: linkTitle ?? name, Icon: mod?.default };
+  })
+);
+---
+
+{
+  items.length > 0 && (
+    <footer
+      class:list={["app-layout", { "mt-auto": !noMarginTop }, className]}
+      {...attrs}
+    >
+      <div class="text-muted-foreground mt-6 flex justify-center gap-5 pt-2 pb-8">
+        {items.map(({ url, title, Icon }) =>
+          Icon ? (
+            <a
+              href={url}
+              title={title}
+              aria-label={title}
+              rel={url.startsWith("mailto:") ? undefined : "me noopener"}
+              class="hover:text-foreground focus-outline rounded-md p-1 transition-colors"
+            >
+              <Icon aria-hidden="true" class="size-5" />
+            </a>
+          ) : null
+        )}
+      </div>
+    </footer>
+  )
+}

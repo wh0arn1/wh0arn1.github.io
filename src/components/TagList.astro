@@ -1,0 +1,45 @@
+---
+import { tagUrl } from "@/utils/tags";
+
+type Props = {
+  tags: string[];
+  /** Show this many chips; the rest fold into a "+N" chip */
+  max?: number;
+  class?: string;
+};
+
+const { tags, max = 3, class: className } = Astro.props;
+const shown = tags.slice(0, max);
+const rest = tags.slice(max);
+const chip =
+  "border-border inline-block max-w-28 truncate border px-1.5 py-0.5 align-middle font-mono text-[0.7rem] leading-4 sm:max-w-40";
+---
+
+{
+  tags.length > 0 && (
+    <ul class:list={["flex min-w-0 flex-wrap gap-1.5", className]} aria-label="Tags">
+      {shown.map(tag => (
+        <li class="min-w-0">
+          <a
+            href={tagUrl(tag, Astro.currentLocale)}
+            title={tag}
+            class={`${chip} bg-muted text-muted-foreground hover:text-foreground transition-colors`}
+          >
+            {tag}
+          </a>
+        </li>
+      ))}
+      {rest.length > 0 && (
+        <li>
+          <span
+            class={`${chip} text-muted-foreground tabular-nums`}
+            title={rest.join(", ")}
+            aria-label={`${rest.length} more: ${rest.join(", ")}`}
+          >
+            +{rest.length}
+          </span>
+        </li>
+      )}
+    </ul>
+  )
+}

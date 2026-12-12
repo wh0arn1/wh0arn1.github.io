@@ -1,0 +1,36 @@
+---
+// Rendered in <head> on every page, after the theme's own tags. Add
+// your own tags here: analytics, site verification, extra <meta> or
+// <link>, stylesheets. This file is yours: AstroPaper never changes it
+// after release.
+type Props = {
+  title: string;
+  description: string;
+};
+---
+
+<!-- GoatCounter page views (https://wh0arn1.goatcounter.com). count.js skips
+     localhost. Pages change through Astro's ClientRouter without a full load,
+     so each astro:page-load sends one count instead of count.js's own onload. -->
+<script
+  is:inline
+  data-goatcounter="https://wh0arn1.goatcounter.com/count"
+  data-goatcounter-settings='{"no_onload": true}'
+  async
+  src="https://gc.zgo.at/count.js"></script>
+<script is:inline>
+  if (!window.__gcBound) {
+    window.__gcBound = true;
+    document.addEventListener("astro:page-load", () => {
+      let tries = 0;
+      const send = () => {
+        if (window.goatcounter && window.goatcounter.count) {
+          window.goatcounter.count({ path: location.pathname + location.search });
+        } else if (tries++ < 25) {
+          setTimeout(send, 200);
+        }
+      };
+      send();
+    });
+  }
+</script>

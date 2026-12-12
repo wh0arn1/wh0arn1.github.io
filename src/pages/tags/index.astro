@@ -1,0 +1,45 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import { getListedPosts } from "@/utils/postLang";
+import { collectTags, tagUrl } from "@/utils/tags";
+import config from "@/config";
+
+// Every tag in use, most used first, with how many posts carry it
+const posts = getListedPosts(await getCollection("posts"));
+const tags = [...collectTags(posts).values()].sort(
+  (a, b) => b.posts.length - a.posts.length || a.name.localeCompare(b.name)
+);
+---
+
+<Layout title={`Tags | ${config.site.title}`}>
+  <Header />
+  <main id="main-content" class="app-layout my-1 pb-16">
+    <h1 class="mt-10 mb-8 text-2xl font-bold tracking-tight sm:text-3xl">
+      Tags
+    </h1>
+    <ul class="flex flex-wrap gap-2.5">
+      {
+        tags.map(({ name, posts }) => (
+          <li>
+            <a
+              href={tagUrl(name, Astro.currentLocale)}
+              class="bg-muted text-foreground hover:border-muted-foreground/50 border-border inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 transition-colors"
+            >
+              <span>
+                <span class="text-muted-foreground">#</span>
+                {name}
+              </span>
+              <span class="text-muted-foreground text-sm tabular-nums">
+                {posts.length}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </main>
+  <Footer />
+</Layout>

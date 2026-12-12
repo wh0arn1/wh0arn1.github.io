@@ -1,0 +1,68 @@
+---
+import type { PostLang } from "@/utils/postLang";
+
+// KOR/ENG switch on a post page. Each side links to that language's version
+// of the report; a side without a version yet is shown but not clickable.
+type Props = {
+  current: PostLang;
+  hrefs: Partial<Record<PostLang, string>>;
+};
+
+const { current, hrefs } = Astro.props;
+const sides: { lang: PostLang; label: string; name: string }[] = [
+  { lang: "en", label: "ENG", name: "English" },
+  { lang: "ko", label: "KOR", name: "한국어" },
+];
+const base = "px-2 py-0.5 tracking-wide";
+---
+
+<nav
+  aria-label="Language"
+  class="border-border inline-flex overflow-hidden border font-mono text-xs font-medium"
+>
+  {
+    sides.map(({ lang, label, name }) =>
+      lang === current ? (
+        <span
+          aria-current="page"
+          lang={lang}
+          title={name}
+          class:list={[base, "bg-muted text-foreground"]}
+        >
+          {label}
+        </span>
+      ) : hrefs[lang] ? (
+        <a
+          href={hrefs[lang]}
+          hreflang={lang}
+          lang={lang}
+          title={name}
+          data-post-lang={lang}
+          class:list={[
+            base,
+            "text-muted-foreground hover:text-foreground focus-visible:text-foreground",
+          ]}
+        >
+          {label}
+        </a>
+      ) : (
+        <span
+          aria-disabled="true"
+          title={`${name}: not available`}
+          class:list={[base, "text-muted-foreground/40"]}
+        >
+          {label}
+        </span>
+      )
+    )
+  }
+</nav>
+
+<script>
+  // Remember the reader's pick so list cards open that language next time
+  document.addEventListener("click", event => {
+    const link = (event.target as Element | null)?.closest?.("[data-post-lang]");
+    const lang = link?.getAttribute("data-post-lang");
+    if (lang) localStorage.setItem("postLang", lang);
+  });
+</script>
